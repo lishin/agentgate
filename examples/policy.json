@@ -1,0 +1,26 @@
+{
+  "default": "deny",
+  "dlp": {
+    "block": ["private_key", "aws_access_key", "github_token", "api_key", "slack_token", "jwt"],
+    "redact": ["credit_card"]
+  },
+  "agents": {
+    "support-bot": {
+      "allow": ["crm.read", "email.send", "kb.*"],
+      "require_approval": ["refund.create"],
+      "deny": ["crm.delete"],
+      "constraints": {
+        "email.send": {"to": {"domain_in": ["acme.example"]}},
+        "refund.create": {"amount": {"max": 200}}
+      },
+      "rate_limits": {"email.send": {"max_calls": 5, "per_seconds": 60}}
+    },
+    "report-bot": {
+      "allow": ["fs.read", "sql.query"],
+      "constraints": {
+        "fs.read": {"path": {"path_prefix": ["/data/reports"]}},
+        "sql.query": {"query": {"regex": "(?is)\\s*select\\b[^;]*;?\\s*"}}
+      }
+    }
+  }
+}
